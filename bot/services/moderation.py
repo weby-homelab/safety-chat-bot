@@ -120,7 +120,7 @@ def deobfuscate_spaced_letters(text: str) -> str:
         if all(len(t) == 1 for t in tokens):
             return "".join(tokens)
         return full
-    return re.sub(r"\b[\wа-яёіїє](?:[\s._\-*]+[\wа-яёіїє])+\b", replacer, text)
+    return re.sub(r"\b[^\W_](?:[\s._\-*]+[^\W_])+\b", replacer, text)
 
 def normalize_text(text: str) -> str:
     """
