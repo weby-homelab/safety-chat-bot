@@ -123,3 +123,20 @@ def test_word_boundary_compiler():
     assert not pattern.search("хімічна реакція")
     assert not pattern.search("нова фракція")
     assert not pattern.search("повезло що у вас воно хоть було")
+
+def test_deobfuscate_spaced_letters_no_redos_on_repeated_separators():
+    """
+    Регресія для CodeQL py/redos (alert #1): повторювані `_\t` не повинні
+    викликати експоненційний backtracking; розділювачі й літери мають бути
+    неперетинними класами.
+    """
+    import time
+
+    payload = "а" + "_\t" * 2000 + "!"
+    started = time.perf_counter()
+    result = deobfuscate_spaced_letters(payload)
+    elapsed = time.perf_counter() - started
+
+    assert elapsed < 2.0, f"deobfuscation took {elapsed:.3f}s on a pathological payload"
+    assert result == payload
+    assert "сво" in deobfuscate_spaced_letters("с_в_о")
